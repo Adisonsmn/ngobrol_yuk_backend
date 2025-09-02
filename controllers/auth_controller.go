@@ -112,7 +112,6 @@ func Register(c *fiber.Ctx) error {
 		},
 	})
 }
-
 func Login(c *fiber.Ctx) error {
 	var input models.LoginRequest
 	if err := c.BodyParser(&input); err != nil {
@@ -195,21 +194,12 @@ func Logout(c *fiber.Ctx) error {
 	}
 
 	// Clear cookie dengan cara overwrite dan expired
-	c.Cookie(&fiber.Cookie{
-		Name:     "jwt",
-		Value:    "",
-		Expires:  time.Now().Add(-time.Hour), // expired
-		HTTPOnly: true,
-		Secure:   true, // sesuaikan dengan waktu set cookie
-		SameSite: "Strict",
-		Path:     "/", // harus sama seperti saat set cookie
-	})
+	clearJWTCookie(c)
 
 	return c.JSON(fiber.Map{
 		"message": "Logged out successfully",
 	})
 }
-
 func RefreshToken(c *fiber.Ctx) error {
 	userID := c.Locals("user_id").(string)
 
@@ -242,15 +232,33 @@ func generateJWT(userID string) (string, error) {
 }
 
 func setJWTCookie(c *fiber.Ctx, token string) {
-	isSecure := os.Getenv("ENVIRONMENT") == "production"
-
+	sameSite := fiber.CookieSameSiteStrictMode
+	if os.Getenv("ENVIRONMENT") != "production" {
+		sameSite = fiber.CookieSameSiteNoneMode
+	}
 	c.Cookie(&fiber.Cookie{
 		Name:     "jwt",
 		Value:    token,
 		Expires:  time.Now().Add(time.Hour * 72),
 		HTTPOnly: true,
-		Secure:   isSecure,
-		SameSite: "Strict",
+		Secure:   true,
+		SameSite: sameSite,
+		Path:     "/",
+	})
+}
+
+func clearJWTCookie(c *fiber.Ctx) {
+	sameSite := fiber.CookieSameSiteStrictMode
+	if os.Getenv("ENVIRONMENT") != "production" {
+		sameSite = fiber.CookieSameSiteNoneMode
+	}
+	c.Cookie(&fiber.Cookie{
+		Name:     "jwt",
+		Value:    "",
+		Expires:  time.Now().Add(-time.Hour),
+		HTTPOnly: true,
+		Secure:   true,
+		SameSite: sameSite,
 		Path:     "/",
 	})
 }

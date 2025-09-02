@@ -136,7 +136,7 @@ func (h *Hub) run() {
 
 func TestWebSocketChat(c *websocket.Conn) {
 	// Get token from query param
-	tokenStr := c.Query("token")
+	tokenStr := c.Cookies("jwt")
 	if tokenStr == "" {
 		log.Printf("WebSocket connection rejected: no token provided")
 		c.Close()
@@ -172,7 +172,6 @@ func TestWebSocketChat(c *websocket.Conn) {
 	hub.mu.RLock()
 	if existingClient, exists := hub.Clients[userID]; exists {
 		log.Printf("User %s already connected, closing previous connection", userID)
-		// Close previous connection
 		existingClient.Conn.Close()
 		close(existingClient.Send)
 		delete(hub.Clients, userID)
