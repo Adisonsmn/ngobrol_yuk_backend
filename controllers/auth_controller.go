@@ -232,16 +232,18 @@ func generateJWT(userID string) (string, error) {
 }
 
 func setJWTCookie(c *fiber.Ctx, token string) {
-	sameSite := fiber.CookieSameSiteStrictMode
+	sameSite := fiber.CookieSameSiteLaxMode
+	secure := false
 	if os.Getenv("ENVIRONMENT") != "production" {
 		sameSite = fiber.CookieSameSiteNoneMode
+		secure = true
 	}
 	c.Cookie(&fiber.Cookie{
 		Name:     "jwt",
 		Value:    token,
 		Expires:  time.Now().Add(time.Hour * 72),
 		HTTPOnly: true,
-		Secure:   true,
+		Secure:   secure,
 		SameSite: sameSite,
 		Path:     "/",
 	})

@@ -25,12 +25,11 @@ func SetupRoutes(app *fiber.App) {
 
 	// CORS configuration
 	app.Use(cors.New(cors.Config{
-		AllowOrigins:     "http://localhost:3000,http://localhost:5173", // Add your frontend URLs
+		AllowOrigins:     "http://103.197.188.220:3000,http://localhost:5173",
 		AllowCredentials: true,
 		AllowMethods:     "GET,POST,PUT,DELETE,OPTIONS",
 		AllowHeaders:     "Origin,Content-Type,Accept,Authorization,X-Requested-With",
 	}))
-
 	// Rate limiting for auth endpoints
 	authLimiter := limiter.New(limiter.Config{
 		Max:        15,
